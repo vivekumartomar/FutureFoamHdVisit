@@ -225,11 +225,7 @@ export function VisitForm({
           onChange={(e) => setComments(e.target.value)}
         />
       </Field>
-      {error && (
-        <p role="alert" className="form-error">
-          {error}
-        </p>
-      )}
+      {error && <FormNotification message={error} onDismiss={() => setError('')} />}
     </Modal>
   );
 }

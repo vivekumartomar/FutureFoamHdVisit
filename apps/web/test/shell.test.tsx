@@ -1,5 +1,5 @@
 import { AppShell } from '../src/layout/AppShell';
-import { ShellPage } from '../src/layout/ShellPage';
+import { ShellPage } from './fixtures/ShellPage';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';

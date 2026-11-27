@@ -10,13 +10,15 @@ import { buildApp } from '../apps/api/src/app.js';
 import { STOCK_PRODUCTS } from '@hd-visit/shared';
 
 export const testPassword = 'Test-only password 47!';
-/** Creates and drops only a unique disposable schema. Never migrates the configured application DB. */
+/** Defaults to a disposable schema. Existing-schema mode requires zero users and removes only its own fixture IDs. */
 export async function createTestApplication(appOrigin = 'http://127.0.0.1:5173') {
   loadEnvironment();
   const config = readConfig();
-  if (!config.databaseUrl)
+  const configuredTestUrl = process.env.HD_VISIT_TEST_DATABASE_URL;
+  const connectionUrl = configuredTestUrl || config.databaseUrl;
+  if (!connectionUrl)
     throw new Error('A configured MySQL connection is required for integration tests.');
-  const reuse = process.env.HD_VISIT_TEST_USE_APP_DATABASE === '1';
+  const reuse = Boolean(configuredTestUrl) || process.env.HD_VISIT_TEST_USE_APP_DATABASE === '1';
   if (reuse && process.env.NODE_ENV === 'production')
     throw new Error('Application-database tests are forbidden in production.');
   const prefix = `test-${randomUUID().slice(0, 8)}-`;
@@ -36,12 +38,12 @@ export async function createTestApplication(appOrigin = 'http://127.0.0.1:5173')
   const databaseName = `hd_visit_test_${randomUUID().replaceAll('-', '')}`;
   if (!/^hd_visit_test_[a-f0-9]{32}$/.test(databaseName))
     throw new Error('Invalid test schema name.');
-  const parent = createDatabaseConnection(config.databaseUrl),
+  const parent = createDatabaseConnection(connectionUrl),
     root = parent.client!;
   let created = false;
   let stage = 'database creation';
   const imageRoot = await mkdtemp(join(tmpdir(), 'hd-visit-images-'));
-  const url = new URL(config.databaseUrl);
+  const url = new URL(connectionUrl);
   if (!reuse) url.pathname = `/${databaseName}`;
   const connection = createDatabaseConnection(url.toString()),
     db = connection.client!;
@@ -168,7 +170,10 @@ export async function createTestApplication(appOrigin = 'http://127.0.0.1:5173')
     const code =
       typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : 'none';
     const migrationInfo =
-      error instanceof Error && error.message.startsWith('Disposable schema migration failed')
+      error instanceof Error &&
+      (error.message.startsWith('Disposable schema migration failed') ||
+        error.message ===
+          'Application database must contain zero users before test fixtures are created.')
         ? error.message
         : '';
     await close().catch(() => undefined);

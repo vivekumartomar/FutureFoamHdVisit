@@ -135,11 +135,7 @@ export function StoreForm({
           onRefresh={() => setChoiceRevision((value) => value + 1)}
         />
       )}
-      {error && (
-        <p role="alert" className="form-error">
-          {error}
-        </p>
-      )}
+      {error && <FormNotification message={error} onDismiss={() => setError('')} />}
     </Modal>
   );
 }

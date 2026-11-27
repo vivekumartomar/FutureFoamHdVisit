@@ -1,9 +1,9 @@
-import { loadEnvironment, readConfig } from '../apps/api/src/config.js';
+import { loadEnvironment, readDatabaseUrl } from '../apps/api/src/config.js';
 import { createDatabaseConnection } from '../apps/api/src/database.js';
 
 loadEnvironment();
 try {
-  const { databaseUrl } = readConfig();
+  const databaseUrl = readDatabaseUrl();
   if (!databaseUrl) {
     console.error('Database check blocked: set DATABASE_URL in the root .env.');
     process.exitCode = 1;

@@ -1,6 +1,7 @@
+import { AppError } from '../apps/api/src/application/errors.js';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
-import { loadEnvironment, readConfig } from '../apps/api/src/config.js';
+import { loadEnvironment, readDatabaseUrl } from '../apps/api/src/config.js';
 import { createDatabaseConnection } from '../apps/api/src/database.js';
 import { hashPassword } from '../apps/api/src/auth/password.js';
 import { userInput } from '../apps/api/src/application/validation.js';
@@ -45,9 +46,9 @@ if (!userId || process.argv.includes('--help')) {
   process.exitCode = process.argv.includes('--help') ? 0 : 1;
 } else {
   loadEnvironment();
-  const config = readConfig();
-  if (!config.databaseUrl) throw new ProvisionError('DATABASE_URL is required.');
-  const connection = createDatabaseConnection(config.databaseUrl),
+  const databaseUrl = readDatabaseUrl();
+  if (!databaseUrl) throw new ProvisionError('DATABASE_URL is required.');
+  const connection = createDatabaseConnection(databaseUrl),
     db = connection.client!;
   try {
     const existing = await db.user.findUnique({
@@ -61,6 +62,18 @@ if (!userId || process.argv.includes('--help')) {
       throw new ProvisionError(
         'An Administrator already exists. Use the existing account or reset its password.',
       );
+    if (bootstrap && existing)
+      throw new ProvisionError(
+        'User ID already exists. Choose a new first-Administrator identifier.',
+      );
+    const bootstrapData = bootstrap
+      ? userInput({
+          userId,
+          userName: flag('--name') ?? '',
+          userLevel: 'A',
+          country: flag('--country'),
+        })
+      : null;
     const password = await secret('Password (12–128 characters): ');
     if (!password.trim()) throw new ProvisionError('Password cannot be blank.');
     if (password.length < 12 || password.length > 128)
@@ -76,12 +89,7 @@ if (!userId || process.argv.includes('--help')) {
           existing ??
           (await tx.user.create({
             data: (() => {
-              const { representativeIds, ...values } = userInput({
-                userId,
-                userName: flag('--name') ?? '',
-                userLevel: 'A',
-                country: flag('--country'),
-              });
+              const { representativeIds, ...values } = bootstrapData!;
               void representativeIds;
               return values;
             })(),
@@ -98,8 +106,7 @@ if (!userId || process.argv.includes('--help')) {
     console.log('Password provisioned. Existing sessions for this user were revoked.');
   } catch (error) {
     console.error(
-      error instanceof Error &&
-        !(error.message.includes('prisma') || error.message.includes('Invocation'))
+      error instanceof ProvisionError || error instanceof AppError
         ? error.message
         : 'Account provisioning failed. Check the local database configuration.',
     );

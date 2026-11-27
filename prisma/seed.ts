@@ -1,10 +1,10 @@
 import { STOCK_PRODUCTS } from '@hd-visit/shared';
-import { loadEnvironment, readConfig } from '../apps/api/src/config.js';
+import { loadEnvironment, readDatabaseUrl } from '../apps/api/src/config.js';
 import { createDatabaseConnection } from '../apps/api/src/database.js';
 loadEnvironment();
-const config = readConfig();
-if (!config.databaseUrl) throw new Error('DATABASE_URL is required.');
-const connection = createDatabaseConnection(config.databaseUrl);
+const databaseUrl = readDatabaseUrl();
+if (!databaseUrl) throw new Error('DATABASE_URL is required.');
+const connection = createDatabaseConnection(databaseUrl);
 try {
   await connection.client!.$transaction(
     STOCK_PRODUCTS.map((product, index) =>

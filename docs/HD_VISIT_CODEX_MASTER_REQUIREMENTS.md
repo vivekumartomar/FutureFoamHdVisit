@@ -1,5 +1,7 @@
 # HD Visit — Codex Master Requirements & Implementation Plan
 
+> Current update — 27 November 2026: this original roadmap is retained for traceability. The owner has since authorized the full application and selected application-managed accounts, the React/TypeScript/Vite and Fastify/Prisma stack, and local development image storage. See [implementation status](IMPLEMENTATION_STATUS.md) and [current decisions](OPEN_QUESTIONS.md#implementation-update--27-november-2026) for executed checks and remaining gates. Unused proposed libraries below were not implicitly approved or adopted.
+
 **Status:** Draft for clarification and implementation  
 **Source of truth:** `FRS_Future_Foam_HD_Store_Visit_Q3_Technologies_14 Oct 26_V1.0_new.pdf` (103 pages, v1.0, 14 Oct 2026)  
 **Product:** Future Foam HD Store Visits  

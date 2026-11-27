@@ -8,3 +8,5 @@ assets and exact viewport/CSS metrics still require Q16 approval.
 
 Other shell icons are small inline SVG approximations of the reference controls;
 no icon/UI library has been selected. They are not claimed pixel-perfect.
+
+`frs-login-logo.png` is cropped from page 8, Figure 4.1-01, of the same supplied PDF.

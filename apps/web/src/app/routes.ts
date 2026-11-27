@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { Navigate, type RouteObject } from 'react-router-dom';
-import { NotFoundPage } from './ScaffoldPage';
+import { NotFoundPage } from './NotFoundPage';
 import { ProtectedLayout } from './ProtectedLayout';
 import { LoginRoute } from '../features/auth/LoginRoute';
 import { StoresPage } from '../features/stores/StoresPage';

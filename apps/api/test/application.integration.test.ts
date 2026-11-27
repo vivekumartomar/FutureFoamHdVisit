@@ -208,14 +208,39 @@ suite('MySQL application integration', () => {
       ),
     ).toBe(true);
     expect(visit.salesRep).toBe('Test Rep');
+    await fixture.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/visits/${visit.id}`,
+      headers: headers('rep'),
+      payload: {
+        installedProducts: { tempur: '2.50' },
+        sampleConditions: { deckBoards: 'Broken' },
+      },
+    });
     const edit = await fixture.app.inject({
       method: 'PATCH',
       url: `/api/v1/visits/${visit.id}`,
       headers: headers('rep'),
-      payload: { comments: 'Updated', installedProducts: { lifeProof: '12.30' } },
+      payload: {
+        comments: 'Updated',
+        installedProducts: { lifeProof: '12.30' },
+        sampleConditions: { swingArm: 'Yes' },
+      },
     });
     expect(edit.statusCode).toBe(200);
     expect(edit.json().data.installedProducts.lifeProof).toBe('12.30');
+    expect(edit.json().data.installedProducts.tempur).toBe('2.50');
+    expect(edit.json().data.sampleConditions).toEqual({ deckBoards: 'Broken', swingArm: 'Yes' });
+    expect(
+      (
+        await fixture.app.inject({
+          method: 'PATCH',
+          url: `/api/v1/visits/${visit.id}`,
+          headers: headers('rep'),
+          payload: { stockItems: [{ productCode: 'CONTRACTOR', price: '4.00', inStock: true }] },
+        })
+      ).statusCode,
+    ).toBe(400);
     expect(
       (
         await fixture.app.inject({

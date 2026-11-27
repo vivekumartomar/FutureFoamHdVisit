@@ -91,11 +91,13 @@ HD_VISIT_TEST_USE_APP_DATABASE=1 npm run test:integration
 HD_VISIT_TEST_USE_APP_DATABASE=1 npm run test:e2e
 ```
 
-This mode refuses to run if users already exist or NODE_ENV is production. It creates random test-only identities and removes only its fixture IDs/prefixes afterward; migration history and the six FRS products remain. Run the two suites sequentially and before bootstrapping a real Administrator. Use a dedicated test database once actual application data exists. No test-mode authentication bypass is part of the application.
+This mode refuses to run if users already exist or NODE_ENV is production. It creates random test-only identities and removes only its fixture IDs/prefixes afterward; migration history and the six FRS products remain. Run the two suites sequentially and before bootstrapping a real Administrator. Once real application data exists, set `HD_VISIT_TEST_DATABASE_URL` in the private environment to a separate, migrated, empty test database. The test runner then uses that schema with the same zero-users guard and scoped cleanup, without needing CREATE DATABASE privileges. No test-mode authentication bypass is part of the application.
 
 ## Production configuration boundary
 
-Build with `npm run build`; run the compiled API with `npm run start:api`. NODE_ENV=production requires an HTTPS `APP_ORIGIN`; authentication cookies then use Secure + HttpOnly + SameSite=Lax. Mutations require a server-issued CSRF token and reject unexpected origins. The default API host is loopback. Login is rate-limited; passwords use salted Argon2id and opaque session tokens are stored as hashes.
+Build with `npm run build`; run the compiled API with `npm run start:api`. NODE_ENV=production requires an HTTPS `APP_ORIGIN` and an explicitly selected storage configuration; authentication cookies then use Secure + HttpOnly + SameSite=Lax. Mutations require a server-issued CSRF token and reject unexpected origins. The default API host is loopback. Login is rate-limited; passwords use salted Argon2id and opaque session tokens are stored as hashes.
+
+Production storage has no automatic default. The current local provider can be explicitly selected with `IMAGE_STORAGE_DRIVER=local` plus a private `IMAGE_DIRECTORY` only after that production choice is approved; other providers require an implementation of the storage interface.
 
 Serving the web build, TLS/reverse proxying `/api`, image persistence/backups, secrets, monitoring and release/restore procedures must be decided with the deployment environment. This repository is not published, and a successful build is not a production-readiness or exact-pixel-fidelity sign-off.
 

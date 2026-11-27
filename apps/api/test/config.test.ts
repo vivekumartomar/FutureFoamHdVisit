@@ -12,6 +12,24 @@ describe('server configuration', () => {
     });
     expect(readConfig({}).databaseUrl).toBeUndefined();
   });
+  it('rejects image storage inside the publicly served web tree', () => {
+    expect(() => readConfig({ IMAGE_DIRECTORY: 'apps/web/public/uploads' })).toThrow(
+      'outside the web',
+    );
+  });
+  it('requires explicit production storage and enables secure cookies only with HTTPS configuration', () => {
+    expect(() =>
+      readConfig({ NODE_ENV: 'production', APP_ORIGIN: 'https://app.example.com' }),
+    ).toThrow('Production image storage');
+    expect(
+      readConfig({
+        NODE_ENV: 'production',
+        APP_ORIGIN: 'https://app.example.com',
+        IMAGE_STORAGE_DRIVER: 'local',
+        IMAGE_DIRECTORY: '.local/uploads',
+      }).application.secureCookies,
+    ).toBe(true);
+  });
   it.each(['0', '-1', '65536', '3.5', 'invalid', ''])('rejects invalid PORT %s', (port) => {
     expect(() => readConfig({ PORT: port })).toThrow('PORT');
   });

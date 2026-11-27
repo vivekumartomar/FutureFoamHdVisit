@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Prisma, PrismaClient } from '../generated/prisma/client.js';
-import { type CurrentUser } from '@hd-visit/shared';
+import { STOCK_PRODUCTS, type CurrentUser } from '@hd-visit/shared';
 import { AppError, invalid, notFound } from './errors.js';
 import { object, storeInput, text, userInput, visitInput } from './validation.js';
 import { storeDto, storeVisibility, userDto, visitDto, visitInclude } from './queries.js';
@@ -141,8 +141,8 @@ export function registerFeatureRoutes(
     return reply.code(201).send({ data: userDto(data) });
   });
   app.patch('/api/v1/users/:id', async (request) => {
-    const actor = admin(request),
-      id = parameter(request, 'id'),
+    admin(request);
+    const id = parameter(request, 'id'),
       body = object(request.body);
     const row = await transaction(db, async (tx) => {
       const existing = await tx.user.findUnique({
@@ -190,13 +190,7 @@ export function registerFeatureRoutes(
         await tx.session.deleteMany({ where: { userId: id } });
       return updated;
     });
-    return {
-      data: userDto(row),
-      meta: {
-        sessionChanged:
-          row.id === actor.id && (body.userId !== undefined || body.userLevel !== undefined),
-      },
-    };
+    return { data: userDto(row) };
   });
   app.delete('/api/v1/users/:id', async (request) => {
     const actor = admin(request),
@@ -404,14 +398,25 @@ export function registerFeatureRoutes(
       if ('storeId' in body)
         throw new AppError(400, 'IMMUTABLE_STORE', 'A visit cannot be moved to another store.');
       const old = visitDto(existing);
+      if (
+        'stockItems' in body &&
+        (!Array.isArray(body.stockItems) || body.stockItems.length !== STOCK_PRODUCTS.length)
+      )
+        invalid('stockItems');
       const input = visitInput(
         {
           visitDate: old.visitDate,
           stockItems: old.stockItems,
-          installedProducts: old.installedProducts,
-          sampleConditions: old.sampleConditions,
           comments: old.comments,
           ...body,
+          installedProducts: {
+            ...old.installedProducts,
+            ...(body.installedProducts !== undefined ? object(body.installedProducts) : {}),
+          },
+          sampleConditions: {
+            ...old.sampleConditions,
+            ...(body.sampleConditions !== undefined ? object(body.sampleConditions) : {}),
+          },
         },
         settings.timeZone,
         actor.userLevel,

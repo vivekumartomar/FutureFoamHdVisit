@@ -1,5 +1,7 @@
 # HD Visit — Phase 1 Codex Start Guide
 
+> Current update — 27 November 2026: the audit and scaffold are complete, and the owner subsequently authorized full implementation. Application-managed accounts and local development image storage were approved. See [implementation status](IMPLEMENTATION_STATUS.md) and [current decisions](OPEN_QUESTIONS.md#implementation-update--27-november-2026). The original planning text below is historical; unresolved deletion, production storage, deployment and acceptance decisions remain pending.
+
 **Status:** Approved decisions recorded; specification audit pending  
 **Source:** `docs/reference/FRS_Future_Foam_HD_Store_Visit_Q3_Technologies_14 Oct 26_V1.0_new.pdf`  
 **Companion:** `docs/HD_VISIT_CODEX_MASTER_REQUIREMENTS.md`
