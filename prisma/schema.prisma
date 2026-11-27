@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../apps/api/src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  A
+  SM
+  SR
+}
+
+enum SampleCondition {
+  No
+  Yes
+  Broken
+}
+
+model User {
+  id               String                  @id @default(uuid()) @db.Char(36)
+  userId           String                  @db.VarChar(50)
+  userIdNormalized String                  @unique @db.VarChar(100)
+  userName         String?                 @db.VarChar(100)
+  userLevel        Role
+  country          String                  @db.Char(2)
+  createdAt        DateTime                @default(now()) @db.DateTime(3)
+  updatedAt        DateTime                @updatedAt @db.DateTime(3)
+  credential       Credential?
+  sessions         Session[]
+  reports          ManagerRepresentative[] @relation("Manager")
+  managers         ManagerRepresentative[] @relation("Representative")
+  storeAssignments StoreRepresentative[]
+  storesCreated    Store[]
+  visitsCreated    Visit[]
+  imagesUploaded   VisitImage[]
+
+  @@index([userLevel, id])
+  @@map("users")
+}
+
+model Credential {
+  userId       String   @id @db.Char(36)
+  passwordHash String   @db.VarChar(255)
+  updatedAt    DateTime @updatedAt @db.DateTime(3)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("credentials")
+}
+
+model Session {
+  tokenHash String   @id @db.Char(64)
+  csrfToken String   @db.Char(64)
+  userId    String   @db.Char(36)
+  expiresAt DateTime @db.DateTime(3)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model ManagerRepresentative {
+  managerId        String @db.Char(36)
+  representativeId String @db.Char(36)
+  manager          User   @relation("Manager", fields: [managerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  representative   User   @relation("Representative", fields: [representativeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([managerId, representativeId])
+  @@index([representativeId, managerId])
+  @@map("manager_representatives")
+}
+
+model Store {
+  id              String                @id @default(uuid()) @db.Char(36)
+  storeNumber     String                @unique @db.VarChar(20)
+  address         String                @db.VarChar(255)
+  city            String                @db.VarChar(100)
+  stateCode       String                @db.Char(2)
+  createdById     String                @db.Char(36)
+  createdBy       User                  @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  representatives StoreRepresentative[]
+  visits          Visit[]
+  createdAt       DateTime              @default(now()) @db.DateTime(3)
+  updatedAt       DateTime              @updatedAt @db.DateTime(3)
+
+  @@index([createdById])
+  @@map("stores")
+}
+
+model StoreRepresentative {
+  storeId          String @db.Char(36)
+  representativeId String @db.Char(36)
+  store            Store  @relation(fields: [storeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  representative   User   @relation(fields: [representativeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([storeId, representativeId])
+  @@index([representativeId, storeId])
+  @@map("store_representatives")
+}
+
+model Visit {
+  id          String           @id @default(uuid()) @db.Char(36)
+  storeId     String           @db.Char(36)
+  store       Store            @relation(fields: [storeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdById String           @db.Char(36)
+  createdBy   User             @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  visitDate   DateTime         @db.Date
+  lifeProof   Decimal          @default(0) @db.Decimal(10, 2)
+  tempur      Decimal          @default(0) @db.Decimal(10, 2)
+  stepAhead   Decimal          @default(0) @db.Decimal(10, 2)
+  deckBoards  SampleCondition  @default(No)
+  swingArm    SampleCondition  @default(No)
+  comments    String           @default("") @db.VarChar(500)
+  stockItems  VisitStockItem[]
+  images      VisitImage[]
+  createdAt   DateTime         @default(now()) @db.DateTime(3)
+  updatedAt   DateTime         @updatedAt @db.DateTime(3)
+
+  @@index([storeId, visitDate, id])
+  @@map("visits")
+}
+
+model StockProduct {
+  code         String           @id @db.VarChar(32)
+  label        String           @unique @db.VarChar(50)
+  displayOrder Int              @unique
+  stockItems   VisitStockItem[]
+
+  @@map("stock_products")
+}
+
+model VisitStockItem {
+  visitId     String       @db.Char(36)
+  productCode String       @db.VarChar(32)
+  inStock     Boolean      @default(false)
+  price       Decimal      @default(0) @db.Decimal(10, 2)
+  visit       Visit        @relation(fields: [visitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  product     StockProduct @relation(fields: [productCode], references: [code], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([visitId, productCode])
+  @@index([productCode])
+  @@map("visit_stock_items")
+}
+
+model VisitImage {
+  id           String   @id @default(uuid()) @db.Char(36)
+  visitId      String   @db.Char(36)
+  visit        Visit    @relation(fields: [visitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  uploadedById String   @db.Char(36)
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  originalName String   @db.VarChar(255)
+  storageKey   String   @unique @db.VarChar(100)
+  mimeType     String   @db.VarChar(100)
+  sizeBytes    Int
+  createdAt    DateTime @default(now()) @db.DateTime(3)
+
+  @@index([visitId, createdAt, id])
+  @@map("visit_images")
+}

@@ -1,0 +1,16 @@
+node_modules/
+**/dist/
+**/coverage/
+apps/api/src/generated/
+package-lock.json
+docs/reference/
+# Preserve the Phase 1 review packet verbatim.
+docs/HD_VISIT_*.md
+docs/SCREEN_MATRIX.md
+docs/ROLE_PERMISSION_MATRIX.md
+docs/DATABASE_DESIGN.md
+docs/API_CONTRACT.md
+docs/DESIGN_FIDELITY_CHECKLIST.md
+docs/TEST_MATRIX.md
+docs/OPEN_QUESTIONS.md
+docs/IMPLEMENTATION_PLAN.md

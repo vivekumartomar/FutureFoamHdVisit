@@ -1,0 +1,64 @@
+{
+  "name": "hd-visit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.19.0 <23 || >=24.0.0 <25",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "dev": "npm run db:generate && npm run build -w @hd-visit/shared && concurrently -k -n shared,api,web \"npm run dev -w @hd-visit/shared\" \"npm run dev -w @hd-visit/api\" \"npm run dev -w @hd-visit/web\"",
+    "build": "npm run db:generate && npm run build -w @hd-visit/shared && npm run build -w @hd-visit/api && npm run build -w @hd-visit/web",
+    "pretypecheck": "npm run db:generate && npm run build -w @hd-visit/shared",
+    "typecheck": "tsc --noEmit -p tsconfig.tools.json && npm run typecheck --workspaces --if-present",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pretest": "npm run db:generate && npm run build -w @hd-visit/shared",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:format": "prisma format",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:status": "prisma migrate status",
+    "db:check": "node --import tsx scripts/check-database.ts",
+    "start:api": "npm run start -w @hd-visit/api",
+    "user:password": "npm run db:generate && npm run build -w @hd-visit/shared && node --import tsx scripts/provision-user.ts",
+    "db:seed": "npm run db:generate && npm run build -w @hd-visit/shared && prisma db seed",
+    "test:integration": "npm run db:generate && npm run build -w @hd-visit/shared && node --import tsx scripts/run-integration.ts",
+    "test:e2e": "npm run db:generate && npm run build -w @hd-visit/shared && playwright test",
+    "predb:check": "npm run db:generate"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@testing-library/jest-dom": "^6.9.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.0",
+    "@types/node": "^22.19.0",
+    "concurrently": "^9.2.0",
+    "eslint": "10.14.0",
+    "eslint-config-prettier": "^10.1.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "jsdom": "^27.0.0",
+    "prettier": "^3.6.0",
+    "prisma": "7.10.1",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "8.72.2",
+    "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.0"
+  }
+}
